@@ -4,9 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 // https://astro.build/config
 export default defineConfig({
-  // TODO: set to your deployed URL (used for canonical / Open Graph URLs).
-  // For GitHub Pages project sites also set `base: '/<repo-name>'`.
-  site: 'https://example.com',
+  // Production URL (Cloudflare Pages), used for canonical and Open Graph URLs.
+  site: 'https://neloysarwar.pages.dev',
   trailingSlash: 'ignore',
   vite: {
     plugins: [tailwindcss()],

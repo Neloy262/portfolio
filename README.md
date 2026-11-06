@@ -26,7 +26,9 @@ Before publishing, fill in `profile.contact` (email, LinkedIn, GitHub, résumé)
 
 ## Deploying
 
-Set `site` in `astro.config.mjs` to your real URL first. It is used for the canonical and Open Graph URLs.
+**Production:** Cloudflare Pages at **https://neloysarwar.pages.dev**, built from this repo on every push to `main`. The build command is `npm run build`, the output directory is `dist`, and the environment variable `NODE_VERSION=22` is set.
+
+`site` in `astro.config.mjs` must match the live URL, because it is used for the canonical and Open Graph URLs. `*.pages.dev` names can't be renamed. Moving to a new address means either a new Pages project or a custom domain (Project → Custom domains).
 
 - **Netlify / Vercel / Cloudflare Pages:** import the repo. The build command is `npm run build` and the output directory is `dist`.
 - **GitHub Pages:** use the official [Astro GitHub Pages action](https://docs.astro.build/en/guides/deploy/github/). For a project site (`user.github.io/repo`), also set `base: '/repo'`. All internal links already respect `BASE_URL`.

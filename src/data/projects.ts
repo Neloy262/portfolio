@@ -150,7 +150,7 @@ export const projects: Project[] = [
     scope: 'Flagship NMS · operator deployments',
     featured: true,
     summary:
-      'Nexus Insight NMS is Nybsys’ network management system for LTE/5G small cells. I worked across most of it: the TR-069 auto-configuration server, fault, performance and configuration management, northbound integration, and the Kubernetes platform it runs on in operator networks, including the GP deployment.',
+      'Nexus Insight NMS is Nybsys’ network management system for 4G LTE small cells. I worked across most of it: the TR-069 auto-configuration server, fault, performance and configuration management, northbound integration, and the Kubernetes platform it runs on in operator networks, including the GP deployment.',
     highlights: [
       {
         title: 'Telecom protocols & OSS',
@@ -197,7 +197,7 @@ export const projects: Project[] = [
     ],
     architecture: {
       lanes: [
-        { title: 'Network', nodes: ['LTE/5G small cells'] },
+        { title: 'Network', nodes: ['4G LTE small cells'] },
         { title: 'Management', nodes: ['Auto-configuration server', 'Fault · performance · configuration', 'File ingest & inventory'] },
         { title: 'Data', nodes: ['Device & fault data', 'Performance time series', 'Message queues'] },
         { title: 'Northbound', nodes: ['SNMP traps', 'Scheduled exports', 'Web portal & map'] },

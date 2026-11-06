@@ -37,7 +37,7 @@ export const profile = {
   org: 'Nybsys',
   location: '', // TODO: e.g. "Dhaka, Bangladesh"
   pitch:
-    'Network management systems for LTE/5G small-cell fleets, LLM agents that reason over live RAN KPIs and alarms, and the Kubernetes platforms that carry both into operator networks.',
+    'Network management systems for 4G LTE small-cell fleets, LLM agents that reason over live RAN KPIs and alarms, and the Kubernetes platforms that carry both into operator networks.',
   bio: [
     'Since 2022 I have worked on Nybsys products end to end, from push-to-talk servers to network management systems. More recently I have been building generative-AI agents for network operations.',
     'My work sits where three areas meet. One is telecom protocols and OSS (TR-069, SNMP, FM/PM/CM). Another is applied AI (RAG, multimodal models, MCP tool servers, answer verification). The third is the Kubernetes platform work that ships both to operators such as GP.',

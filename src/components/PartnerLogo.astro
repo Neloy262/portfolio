@@ -1,0 +1,43 @@
+---
+/**
+ * Organisation logos, inlined so their neutral parts can follow the theme
+ * (`currentColor`) while brand accents keep their own colours.
+ * Sources are noted at the top of each file in src/assets/logos/.
+ */
+import intel from '../assets/logos/intel.svg?raw';
+import grameenphone from '../assets/logos/grameenphone.svg?raw';
+import lanner from '../assets/logos/lanner.svg?raw';
+
+export type LogoId = 'intel' | 'grameenphone' | 'lanner';
+
+const logos: Record<LogoId, { svg: string; name: string; /** Visible wordmark next to an icon-only mark. */ wordmark?: string; height: string }> = {
+  grameenphone: { svg: grameenphone, name: 'Grameenphone', wordmark: 'Grameenphone', height: 'h-7' },
+  intel: { svg: intel, name: 'Intel', height: 'h-7' },
+  lanner: { svg: lanner, name: 'Lanner', height: 'h-6' },
+};
+
+interface Props {
+  id: LogoId;
+  size?: 'md' | 'sm';
+  class?: string;
+}
+
+const { id, size = 'md', class: className = '' } = Astro.props;
+const logo = logos[id];
+const markup = logo.svg
+  .replace(/<!--[\s\S]*?-->/g, '')
+  .trim()
+  .replace('<svg ', '<svg aria-hidden="true" focusable="false" class="h-full w-auto" ');
+const height = size === 'sm' ? 'h-5' : logo.height;
+---
+
+<span class={`inline-flex items-center gap-2 text-ink ${className}`}>
+  <span class={`inline-flex ${height}`} set:html={markup} />
+  {
+    logo.wordmark ? (
+      <span class={`font-semibold tracking-tight ${size === 'sm' ? 'text-sm' : 'text-lg'}`}>{logo.wordmark}</span>
+    ) : (
+      <span class="sr-only">{logo.name}</span>
+    )
+  }
+</span>

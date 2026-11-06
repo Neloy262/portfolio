@@ -1,0 +1,78 @@
+---
+import PillarBadge from './PillarBadge.astro';
+import Icon from './Icon.astro';
+import type { Project } from '../data/projects';
+
+interface Props {
+  project: Project;
+  index?: number;
+}
+const { project, index = 0 } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const href = `${base}/projects/${project.slug}/`;
+const featured = !!project.featured;
+// One representative bullet from each highlight group, max 3.
+const preview = project.highlights.map((g) => g.items[0]).slice(0, 3);
+const stackShown = featured ? 8 : 5;
+---
+
+<article
+  data-project
+  data-pillars={project.pillars.join(' ')}
+  style={`--d:${index}`}
+  class:list={[
+    'reveal card card-hover group relative flex flex-col overflow-hidden p-6 sm:p-7',
+    featured && 'md:col-span-2',
+  ]}
+>
+  {
+    featured && (
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(520px_220px_at_100%_0%,var(--glow),transparent_70%)]"
+        aria-hidden="true"
+      />
+    )
+  }
+  <div class="relative flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-1.5">
+      {project.pillars.map((p) => <PillarBadge id={p} />)}
+    </div>
+    {featured && <span class="font-mono text-[11px] uppercase tracking-wider text-faint">Featured</span>}
+  </div>
+
+  <h3 class:list={['relative mt-5 font-semibold leading-snug tracking-tight text-ink', featured ? 'text-2xl' : 'text-lg']}>
+    <a href={href} class="after:absolute after:inset-0 after:z-10 after:rounded-2xl focus-visible:outline-none">
+      {project.name}
+    </a>
+  </h3>
+  <p class="relative mt-1.5 font-mono text-xs text-faint">{project.period} · {project.scope}</p>
+  <p class="relative mt-4 text-pretty text-[15px] leading-relaxed text-muted">{project.tagline}</p>
+
+  {
+    featured && (
+      <ul class="relative mt-5 hidden space-y-2 sm:block">
+        {preview.map((item) => (
+          <li class="grid grid-cols-[auto_1fr] gap-x-2.5 text-sm leading-relaxed text-muted">
+            <Icon name="check" class="mt-[3px] size-4 text-accent" strokeWidth={2.2} />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  <div class="relative mt-auto pt-6">
+    <ul class="flex flex-wrap gap-1.5" aria-label="Tech stack">
+      {project.stack.slice(0, stackShown).map((s) => (
+        <li class="rounded-md border border-line bg-surface-2/70 px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
+      ))}
+      {project.stack.length > stackShown && (
+        <li class="px-1 py-0.5 font-mono text-[11px] text-faint">+{project.stack.length - stackShown}</li>
+      )}
+    </ul>
+    <span class="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-accent" aria-hidden="true">
+      Read case study
+      <Icon name="arrow-right" class="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+    </span>
+  </div>
+</article>

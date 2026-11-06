@@ -1,0 +1,239 @@
+@import "tailwindcss";
+
+/* Theme is driven by data-theme on <html>, set before paint in Base.astro. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-2: #eef1f5;
+  --border: #dfe3ea;
+  --border-strong: #c7cdd8;
+  --text: #0f1420;
+  --muted: #485264;
+  --faint: #636d7e;
+  --accent: #2c59d6;
+  --accent-contrast: #ffffff;
+  --glow: rgb(44 89 214 / 0.10);
+  --grid-line: rgb(15 20 32 / 0.05);
+
+  --ai: #6a45d6;
+  --ai-soft: #eee9fd;
+  --telecom: #08707a;
+  --telecom-soft: #def3f3;
+  --platform: #a84f08;
+  --platform-soft: #fbecdc;
+
+  --ok: #0f7342;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #0b0e14;
+  --surface: #11161f;
+  --surface-2: #171d29;
+  --border: #222a37;
+  --border-strong: #323c4d;
+  --text: #e6e9ef;
+  --muted: #a2abba;
+  --faint: #8590a2;
+  --accent: #7aa2ff;
+  --accent-contrast: #0b0e14;
+  --glow: rgb(122 162 255 / 0.16);
+  --grid-line: rgb(230 233 239 / 0.045);
+
+  --ai: #b7a2ff;
+  --ai-soft: #221a3d;
+  --telecom: #52d6ca;
+  --telecom-soft: #0f2c2b;
+  --platform: #f6a660;
+  --platform-soft: #33210f;
+
+  --ok: #4ade80;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-ink: var(--text);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-contrast: var(--accent-contrast);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-telecom: var(--telecom);
+  --color-telecom-soft: var(--telecom-soft);
+  --color-platform: var(--platform);
+  --color-platform-soft: var(--platform-soft);
+  --color-ok: var(--ok);
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  button,
+  summary,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color 150ms ease;
+  }
+  .link:hover {
+    text-decoration-color: var(--accent);
+  }
+
+  /* Shared surface card with a gentle lift on hover (interactive cards only). */
+  .card {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 1rem;
+  }
+  .card-hover {
+    transition: transform 200ms ease, border-color 200ms ease, box-shadow 200ms ease;
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    box-shadow: 0 12px 32px -16px color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+
+  .btn {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 0.625rem;
+    padding: 0 1.1rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    transition: background-color 150ms ease, border-color 150ms ease, opacity 150ms ease, transform 150ms ease;
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+  .btn-primary:hover {
+    opacity: 0.9;
+  }
+  .btn-ghost {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-2);
+  }
+
+  /* Filter chips: 44px touch target. */
+  .chip {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    padding: 0 1rem;
+    font-size: 0.875rem;
+    color: var(--muted);
+    transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease;
+  }
+  .chip:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--text);
+    border-color: var(--text);
+    color: var(--bg);
+  }
+
+  /* Decorative backdrop: faint grid + accent glow. */
+  .backdrop-grid {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 40%, transparent 100%);
+  }
+  .backdrop-glow {
+    background: radial-gradient(600px 320px at 75% 10%, var(--glow), transparent 70%),
+      radial-gradient(500px 300px at 10% 0%, color-mix(in srgb, var(--ai) 10%, transparent), transparent 70%);
+  }
+}
+
+/* Scroll reveal: only hides content when JS is running (html.js). */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .reveal {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 400ms ease-out, transform 400ms ease-out;
+    transition-delay: calc(var(--d, 0) * 70ms);
+  }
+  html.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

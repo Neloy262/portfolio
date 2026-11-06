@@ -1,0 +1,184 @@
+---
+import Base from '../../layouts/Base.astro';
+import PillarBadge from '../../components/PillarBadge.astro';
+import ArchitectureDiagram from '../../components/ArchitectureDiagram.astro';
+import Icon from '../../components/Icon.astro';
+import PartnerLogo from '../../components/PartnerLogo.astro';
+import { projects, type Project } from '../../data/projects';
+import { profile } from '../../data/profile';
+import { skillGroups } from '../../data/skills';
+
+export function getStaticPaths() {
+  return projects.map((project, i) => ({
+    params: { slug: project.slug },
+    props: {
+      project,
+      prev: projects[i - 1] ?? null,
+      next: projects[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev: Project | null;
+  next: Project | null;
+}
+
+const { project, prev, next } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const partners = profile.partners.filter((p) => p.project === project.slug);
+
+// Skills whose evidence points at this project.
+const relatedSkills = skillGroups
+  .flatMap((g) => g.skills)
+  .filter((s) => s.evidence.some((e) => e.project === project.slug))
+  .map((s) => s.name);
+---
+
+<Base title={`${project.name} · ${profile.name}`} description={project.tagline}>
+  <article>
+    <header class="relative isolate overflow-hidden border-b border-line">
+      <div class="backdrop-grid absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="backdrop-glow absolute inset-0 -z-10" aria-hidden="true"></div>
+      <div class="mx-auto max-w-6xl px-4 pb-14 pt-8 sm:px-6 sm:pt-12">
+        <a href={`${base}/#work`} class="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent">
+          <Icon name="arrow-left" class="size-4" />
+          All work
+        </a>
+        <div class="mt-6 flex flex-wrap gap-1.5">
+          {project.pillars.map((p) => <PillarBadge id={p} size="md" />)}
+        </div>
+        <h1 class="mt-5 max-w-3xl text-balance text-4xl font-semibold leading-[1.08] tracking-[-0.02em] text-ink sm:text-5xl">
+          {project.name}
+        </h1>
+        <p class="mt-5 max-w-2xl text-pretty text-lg leading-relaxed text-muted">{project.tagline}</p>
+        <dl class="mt-10 grid max-w-3xl grid-cols-1 gap-4 sm:grid-cols-3">
+          <div class="border-l border-line-strong pl-4">
+            <dt class="eyebrow">Period</dt>
+            <dd class="mt-1 text-ink">{project.period}</dd>
+          </div>
+          <div class="border-l border-line-strong pl-4">
+            <dt class="eyebrow">Company</dt>
+            <dd class="mt-1 text-ink">{project.org}</dd>
+          </div>
+          <div class="border-l border-line-strong pl-4">
+            <dt class="eyebrow">Scope</dt>
+            <dd class="mt-1 text-ink">{project.scope}</dd>
+          </div>
+        </dl>
+      </div>
+    </header>
+
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-16">
+      <section aria-labelledby="overview" class="reveal max-w-3xl">
+        <h2 id="overview" class="eyebrow">Overview</h2>
+        <p class="mt-4 text-pretty text-lg leading-relaxed text-ink">{project.summary}</p>
+      </section>
+
+      <section aria-labelledby="architecture" class="reveal mt-14">
+        <h2 id="architecture" class="eyebrow">Architecture</h2>
+        <div class="mt-5">
+          <ArchitectureDiagram architecture={project.architecture} />
+        </div>
+      </section>
+
+      <div class="mt-16 grid gap-10 lg:grid-cols-[1fr_300px] lg:gap-12">
+        <div class="space-y-5">
+          <h2 class="eyebrow">What I did</h2>
+          {
+            project.highlights.map((group, gi) => (
+              <section class="reveal card p-6 sm:p-7" style={`--d:${gi}`} aria-labelledby={`h-${gi}`}>
+                <h3 id={`h-${gi}`} class="flex items-center gap-3 text-lg font-semibold tracking-tight text-ink">
+                  <span class="font-mono text-xs text-accent">{String(gi + 1).padStart(2, '0')}</span>
+                  {group.title}
+                </h3>
+                <ul class="mt-4 space-y-3">
+                  {group.items.map((item) => (
+                    <li class="grid grid-cols-[auto_1fr] gap-x-3 leading-relaxed text-muted">
+                      <Icon name="check" class="mt-[5px] size-4 text-accent" strokeWidth={2.2} />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ))
+          }
+        </div>
+
+        <aside class="lg:sticky lg:top-24 lg:self-start" aria-label="At a glance">
+          <div class="card space-y-6 p-6">
+            <div>
+              <p class="eyebrow">Focus</p>
+              <div class="mt-3 flex flex-wrap gap-1.5">
+                {project.pillars.map((p) => <PillarBadge id={p} />)}
+              </div>
+            </div>
+            {
+              partners.length > 0 && (
+                <div>
+                  <p class="eyebrow">Deployed &amp; demoed with</p>
+                  <ul class="mt-3 space-y-3">
+                    {partners.map((p) => (
+                      <li class="flex items-center justify-between gap-3">
+                        <PartnerLogo id={p.logo} size="sm" />
+                        <span class="font-mono text-[11px] text-faint">{p.note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )
+            }
+            <div>
+              <p class="eyebrow">Stack</p>
+              <ul class="mt-3 flex flex-wrap gap-1.5">
+                {project.stack.map((s) => (
+                  <li class="rounded-md border border-line bg-surface-2/70 px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
+                ))}
+              </ul>
+            </div>
+            {
+              relatedSkills.length > 0 && (
+                <div>
+                  <p class="eyebrow">Skills shown</p>
+                  <p class="mt-3 text-sm leading-relaxed text-muted">{relatedSkills.join(' · ')}</p>
+                  <a href={`${base}/#skills`} class="link mt-2 inline-block text-sm">
+                    All skills
+                  </a>
+                </div>
+              )
+            }
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <nav aria-label="More projects" class="border-t border-line">
+      <div class="mx-auto grid max-w-6xl gap-3 px-4 py-10 sm:grid-cols-2 sm:px-6">
+        {
+          prev ? (
+            <a href={`${base}/projects/${prev.slug}/`} class="card card-hover group p-5">
+              <span class="eyebrow inline-flex items-center gap-1.5">
+                <Icon name="arrow-left" class="size-3.5" /> Previous
+              </span>
+              <span class="mt-1.5 block font-medium text-ink group-hover:text-accent">{prev.name}</span>
+            </a>
+          ) : (
+            <span class="hidden sm:block" />
+          )
+        }
+        {
+          next && (
+            <a href={`${base}/projects/${next.slug}/`} class="card card-hover group p-5 sm:text-right">
+              <span class="eyebrow inline-flex items-center gap-1.5">
+                Next <Icon name="arrow-right" class="size-3.5" />
+              </span>
+              <span class="mt-1.5 block font-medium text-ink group-hover:text-accent">{next.name}</span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</Base>

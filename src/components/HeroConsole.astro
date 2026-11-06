@@ -1,0 +1,110 @@
+---
+import Icon from './Icon.astro';
+
+/**
+ * Illustrative, generic session showing the pattern of the agents I build:
+ * question → tool calls over network data and a knowledge base → verification → root-cause answer.
+ * Deliberately contains no real tool names, sites, or data.
+ */
+type Line =
+  | { kind: 'user'; text: string }
+  | { kind: 'tool'; name: string; detail: string; store: string }
+  | { kind: 'verify'; text: string }
+  | { kind: 'agent'; text: string };
+
+const lines: Line[] = [
+  { kind: 'user', text: 'Why did throughput drop at this site overnight?' },
+  { kind: 'tool', name: 'performance', detail: 'last 24 h', store: 'time-series' },
+  { kind: 'tool', name: 'alarms', detail: 'same site · same window', store: 'analytics' },
+  { kind: 'tool', name: 'knowledge', detail: 'related guidance', store: 'RAG' },
+  { kind: 'verify', text: 'verified against 3 sources' },
+  {
+    kind: 'agent',
+    text: 'Likely root cause: a radio alarm on one cell after midnight, matching the throughput dip. Both cleared after an early-morning reset.',
+  },
+];
+---
+
+<figure class="relative">
+  <div
+    class="pointer-events-none absolute -inset-6 -z-10 rounded-[2rem] bg-[radial-gradient(closest-side,var(--glow),transparent)] blur-2xl"
+    aria-hidden="true"
+  >
+  </div>
+  <div class="card overflow-hidden shadow-[0_24px_60px_-30px_rgb(0_0_0/0.45)]">
+    <div class="flex items-center justify-between gap-3 border-b border-line bg-surface-2/60 px-4 py-2.5">
+      <div class="flex items-center gap-1.5" aria-hidden="true">
+        <span class="size-2.5 rounded-full bg-line-strong"></span>
+        <span class="size-2.5 rounded-full bg-line-strong"></span>
+        <span class="size-2.5 rounded-full bg-line-strong"></span>
+      </div>
+      <p class="flex items-center gap-1.5 font-mono text-[11px] text-faint">
+        <Icon name="terminal" class="size-3.5" />
+        ran-ops-agent
+      </p>
+      <span class="font-mono text-[11px] text-faint">MCP</span>
+    </div>
+
+    <ol class="space-y-3 p-4 font-mono text-[12.5px] leading-relaxed sm:p-5 sm:text-[13px]" aria-label="Illustrative agent session">
+      {
+        lines.map((line, i) => (
+          <li class="console-line" style={`--i:${i}`}>
+            {line.kind === 'user' && (
+              <p class="text-ink">
+                <span class="text-accent" aria-hidden="true">›</span> {line.text}
+              </p>
+            )}
+            {line.kind === 'tool' && (
+              <p class="flex flex-wrap items-baseline gap-x-2 text-muted">
+                <span class="text-ai">tool</span>
+                <span class="text-ink">{line.name}</span>
+                <span class="min-w-0 break-words text-faint">· {line.detail}</span>
+                <span class="ml-auto rounded-md bg-telecom-soft px-1.5 py-0.5 text-[11px] text-telecom">{line.store}</span>
+              </p>
+            )}
+            {line.kind === 'verify' && (
+              <p class="flex items-center gap-2 text-ok">
+                <Icon name="check" class="size-3.5" strokeWidth={2.4} />
+                {line.text}
+              </p>
+            )}
+            {line.kind === 'agent' && (
+              <p class="rounded-lg border border-line bg-surface-2/60 p-3 font-sans text-[13.5px] leading-relaxed text-ink">
+                {line.text}
+                <span class="caret ml-0.5 inline-block h-[1.05em] w-[7px] translate-y-[3px] bg-accent" aria-hidden="true" />
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+  <figcaption class="mt-3 text-center font-mono text-[11px] text-faint">
+    Illustrative session · the kind of agent I build
+  </figcaption>
+</figure>
+
+<style>
+  .console-line {
+    animation: line-in 450ms ease-out both;
+    animation-delay: calc(300ms + var(--i) * 550ms);
+  }
+  .caret {
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+</style>

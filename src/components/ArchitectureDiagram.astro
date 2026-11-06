@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+import type { Architecture } from '../data/projects';
+
+interface Props {
+  architecture: Architecture;
+}
+
+const { architecture } = Astro.props;
+const { lanes, platform } = architecture;
+---
+
+<figure>
+  <div
+    class:list={[
+      'relative rounded-2xl p-3 sm:p-4',
+      platform ? 'border border-dashed border-line-strong bg-surface-2/40 pt-9 sm:pt-10' : '',
+    ]}
+  >
+    {
+      platform && (
+        <p class="absolute left-3 top-0 flex -translate-y-1/2 items-center gap-1.5 rounded-full border border-line-strong bg-bg px-3 py-1 font-mono text-[11px] text-ink sm:left-4">
+          <Icon name="cpu" class="size-3.5 text-platform" />
+          {platform.label}
+          {platform.detail && <span class="hidden text-faint sm:inline">· {platform.detail}</span>}
+        </p>
+      )
+    }
+    <div class="flex flex-col items-stretch gap-1 md:flex-row md:gap-0">
+      {
+        lanes.map((lane, i) => (
+          <>
+            <div class="card flex-1 p-3.5" role="group" aria-label={`Step ${i + 1}: ${lane.title}`}>
+              <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-faint">
+                <span class="text-accent">{String(i + 1).padStart(2, '0')}</span> {lane.title}
+              </p>
+              <ul class="mt-2.5 space-y-1.5">
+                {lane.nodes.map((node) => (
+                  <li class="rounded-lg border border-line bg-surface-2/70 px-2.5 py-1.5 text-[13px] leading-snug text-ink">
+                    {node}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            {i < lanes.length - 1 && (
+              <div class="flex items-center justify-center py-0.5 text-faint md:px-1.5 md:py-0" aria-hidden="true">
+                <Icon name="arrow-down" class="size-4 md:hidden" />
+                <Icon name="arrow-right" class="hidden size-4 md:block" />
+              </div>
+            )}
+          </>
+        ))
+      }
+    </div>
+  </div>
+  <figcaption class="mt-3 font-mono text-[11px] text-faint">Simplified view of the parts I worked on.</figcaption>
+</figure>

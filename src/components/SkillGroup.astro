@@ -1,0 +1,63 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import type { SkillGroup } from '../data/skills';
+import { projects } from '../data/projects';
+
+interface Props {
+  group: SkillGroup;
+  index?: number;
+  class?: string;
+}
+const { group, index = 0, class: className = '' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const projectName = (slug: string) => projects.find((p) => p.slug === slug)?.name ?? slug;
+
+const tone: Record<string, { icon: IconName; text: string; soft: string; dot: string }> = {
+  ai: { icon: 'sparkles', text: 'text-ai', soft: 'bg-ai-soft', dot: 'bg-ai' },
+  telecom: { icon: 'radio', text: 'text-telecom', soft: 'bg-telecom-soft', dot: 'bg-telecom' },
+  platform: { icon: 'box', text: 'text-platform', soft: 'bg-platform-soft', dot: 'bg-platform' },
+  data: { icon: 'database', text: 'text-accent', soft: 'bg-surface-2', dot: 'bg-accent' },
+  frontend: { icon: 'layout', text: 'text-accent', soft: 'bg-surface-2', dot: 'bg-accent' },
+};
+const t = tone[group.pillar ?? group.id] ?? tone.data;
+---
+
+<div class={`reveal card p-5 sm:p-6 ${className}`} style={`--d:${index}`}>
+  <h3 class="flex items-center gap-3 font-semibold tracking-tight text-ink">
+    <span class={`inline-flex size-9 items-center justify-center rounded-lg ${t.soft} ${t.text}`}>
+      <Icon name={t.icon} class="size-[18px]" />
+    </span>
+    {group.title}
+    <span class="ml-auto font-mono text-xs font-normal text-faint">{group.skills.length}</span>
+  </h3>
+  <ul class="mt-4 divide-y divide-line">
+    {
+      group.skills.map((skill) => (
+        <li>
+          <details class="group/skill">
+            <summary class="flex min-h-11 list-none items-center justify-between gap-3 py-2 text-[15px] text-ink transition-colors hover:text-accent [&::-webkit-details-marker]:hidden">
+              <span class="flex items-center gap-2.5">
+                <span class={`size-1.5 rounded-full ${t.dot}`} aria-hidden="true" />
+                {skill.name}
+              </span>
+              <span class="flex items-center gap-2 text-xs text-faint">
+                <span class="font-mono">{skill.evidence.length}</span>
+                <Icon name="chevron-right" class="size-4 transition-transform duration-200 group-open/skill:rotate-90" />
+              </span>
+            </summary>
+            <ul class="mb-3 ml-4 space-y-2 border-l border-line pl-3.5">
+              {skill.evidence.map((e) => (
+                <li class="text-sm leading-relaxed text-muted">
+                  {e.text}
+                  <a class="link mt-0.5 block w-fit text-xs" href={`${base}/projects/${e.project}/`}>
+                    {projectName(e.project)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </li>
+      ))
+    }
+  </ul>
+</div>

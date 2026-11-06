@@ -1,0 +1,22 @@
+---
+import { pillars, type PillarId } from '../data/profile';
+
+interface Props {
+  id: PillarId;
+  size?: 'sm' | 'md';
+}
+
+const { id, size = 'sm' } = Astro.props;
+const pillar = pillars.find((p) => p.id === id)!;
+const tone: Record<PillarId, string> = {
+  ai: 'bg-ai-soft text-ai',
+  telecom: 'bg-telecom-soft text-telecom',
+  platform: 'bg-platform-soft text-platform',
+};
+const sizing = size === 'sm' ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs';
+---
+
+<span class={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-mono font-medium uppercase tracking-wide ${tone[id]} ${sizing}`}>
+  <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+  {pillar.short}
+</span>

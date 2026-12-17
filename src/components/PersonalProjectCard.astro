@@ -1,0 +1,95 @@
+---
+import Icon, { type IconName } from './Icon.astro';
+import type { PersonalProject, PersonalProjectTone } from '../data/personalProjects';
+
+interface Props {
+  project: PersonalProject;
+  index?: number;
+}
+
+const { project, index = 0 } = Astro.props;
+const featured = !!project.featured;
+
+const toneClasses: Record<PersonalProjectTone, string> = {
+  ai: 'bg-ai-soft text-ai',
+  telecom: 'bg-telecom-soft text-telecom',
+  platform: 'bg-platform-soft text-platform',
+};
+
+const linkIcon: IconName = project.linkKind === 'github' ? 'github' : 'globe';
+---
+
+<article
+  style={`--d:${index}`}
+  class="reveal card card-hover group relative flex flex-col overflow-hidden p-6 sm:p-7"
+>
+  {
+    featured && (
+      <div
+        class="pointer-events-none absolute inset-0 bg-[radial-gradient(520px_220px_at_100%_0%,var(--glow),transparent_70%)]"
+        aria-hidden="true"
+      />
+    )
+  }
+  <div class="relative flex items-center justify-between gap-3">
+    <span
+      class={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-wide ${toneClasses[project.tone]}`}
+    >
+      <span class="size-1.5 rounded-full bg-current" aria-hidden="true"></span>
+      {project.category}
+    </span>
+    <Icon name={linkIcon} class="size-4 text-faint transition-colors group-hover:text-ink" />
+  </div>
+
+  <h3 class:list={['relative mt-5 font-semibold leading-snug tracking-tight text-ink', featured ? 'text-xl' : 'text-lg']}>
+    <a
+      href={project.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="after:absolute after:inset-0 after:z-10 after:rounded-2xl focus-visible:outline-none"
+    >
+      {project.name}
+    </a>
+  </h3>
+  {project.subtitle && <p class="relative mt-1 text-sm font-medium text-muted">{project.subtitle}</p>}
+
+  {
+    project.metrics && project.metrics.length > 0 && (
+      <ul class="relative mt-4 flex flex-wrap gap-1.5" aria-label="Key metrics">
+        {project.metrics.map((metric) => (
+          <li class="rounded-md border border-line-strong/70 bg-surface-2 px-2 py-0.5 font-mono text-[11px] font-medium text-ink">
+            {metric}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {
+    project.highlights && project.highlights.length > 0 && (
+      <ul class="relative mt-4 space-y-2.5">
+        {project.highlights.map((item) => (
+          <li class="grid grid-cols-[auto_1fr] gap-x-2.5 text-sm leading-relaxed text-muted">
+            <Icon name="check" class="mt-[3px] size-4 text-accent" strokeWidth={2.2} />
+            <span>{item}</span>
+          </li>
+        ))}
+      </ul>
+    )
+  }
+
+  {project.summary && <p class="relative mt-3 text-pretty text-[15px] leading-relaxed text-muted">{project.summary}</p>}
+
+  <div class="relative mt-auto pt-6">
+    <ul class="flex flex-wrap gap-1.5" aria-label="Tech stack">
+      {project.stack.map((s) => (
+        <li class="rounded-md border border-line bg-surface-2/70 px-2 py-0.5 font-mono text-[11px] text-muted">{s}</li>
+      ))}
+    </ul>
+    <span class="mt-5 inline-flex items-center gap-1.5 font-mono text-xs font-medium text-accent" aria-hidden="true">
+      <Icon name={linkIcon} class="size-3.5" />
+      {project.linkLabel}
+      <Icon name="external" class="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+    </span>
+  </div>
+</article>
